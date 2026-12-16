@@ -1,9 +1,9 @@
 # Kelp Teaser Pipeline v2 — Agentic Revamp
 
-**Status:** Design approved, ready for implementation planning
+**Status:** Implemented (v2). This is the original design doc; see the README for current behaviour.
 **Date:** 2026-05-16
 **Author:** Rishabh Kumar
-**Context:** Post-hackathon revamp of [AI-ML-GC-RND](https://github.com/neepun06/AI-ML-GC-RND). The hackathon submission was a fixed 4-slide linear pipeline. This v2 replaces it with a LangGraph-orchestrated multi-agent system that composes each deck dynamically based on sector and data richness.
+**Context:** Post-hackathon revamp of [kelp-teaser](https://github.com/nullvector06/kelp-teaser). The hackathon submission was a fixed 4-slide linear pipeline. This v2 replaces it with a LangGraph-orchestrated multi-agent system that composes each deck dynamically based on sector and data richness.
 
 ---
 
@@ -327,7 +327,7 @@ AI-ML-GC-RND/
 │   └── fixtures/
 │
 └── docs/
-    └── superpowers/specs/
+    └── design.md
 ```
 
 ---

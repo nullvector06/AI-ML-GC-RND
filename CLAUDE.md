@@ -6,7 +6,7 @@ This file is the orientation brief for any future Claude session working on this
 
 An agentic pipeline that converts a company "data pack" (PDFs / Excel / Markdown) into a blind 3-slide M&A investment teaser (`.pptx`) plus a structured citations document (`.docx`). Originally built for the Kelp "Automated Deal Flow" hackathon (Jan 2026); now being revamped into a portfolio-grade artifact.
 
-The v2 architecture is documented in [docs/superpowers/specs/2026-05-16-agentic-teaser-pipeline-design.md](docs/superpowers/specs/2026-05-16-agentic-teaser-pipeline-design.md). Read it before making architectural decisions.
+The v2 architecture is documented in [docs/design.md](docs/design.md). Read it before making architectural decisions.
 
 ## Current status
 
@@ -17,7 +17,7 @@ The v2 architecture is documented in [docs/superpowers/specs/2026-05-16-agentic-
 | **Phase C — Live API + polish** (5 observability fixes; live Gemini runs verified) | Merged to `main` | ✓ |
 | **Render + anonymization pass** (weighted-row layout so charts render, chart data labels, aspect-preserving hero images, side-by-side chart+commentary band, entity-aware anonymization) | Merged to `main` | ✓ |
 
-**Current test baseline: 119 passing** (stubbed, no live API). Run `venv/Scripts/python.exe -m pytest -q`.
+**Current test baseline: 121 passing** (stubbed, no live API). Run `pytest -q`; `ruff check src tests` must be clean. CI runs both on every push.
 
 All work is on **`main`** (solo experimentation directly on main — the earlier two-worktree / phase-branch split was consolidated 2026-07-07). The pipeline runs live end-to-end on real data (~$0.01–0.02/deck with `KELP_MODEL_SMART=gemini-2.5-flash`).
 
@@ -36,7 +36,7 @@ cp .env.example .env  # populate API keys when you need them
 ```bash
 pytest -v
 ```
-Expect **101 passed** (Phase B baseline). No live API calls happen during tests — `tests/fixtures/stub_llm.py` monkeypatches `complete_text`/`complete_json` with canned responses.
+Expect **121 passed**. No live API calls happen during tests — `tests/fixtures/stub_llm.py` monkeypatches `complete_text`/`complete_json` with canned responses.
 
 ### Run the pipeline (real Gemini API)
 ```bash
@@ -88,10 +88,9 @@ src/kelp_teaser/
 prompts/                    # 7 Jinja2-templated .md files (NOT in Python)
 data/inputs/<Company>/      # one folder per test company (6 onepagers shipped)
 data/outputs/               # per-run artifacts; gitignored
-docs/superpowers/specs/     # the design doc (source of architectural truth)
-docs/superpowers/plans/     # Phase A and Phase B implementation plans
+docs/design.md              # the design doc (source of architectural truth)
 archive/v1/                 # old code preserved for reference
-tests/unit/                 # 101 tests; no LLM calls
+tests/unit/                 # 121 tests; no LLM calls
 tests/fixtures/
 ├── ksolves_data_pack/      # minimal fixture used by the end-to-end smoke test
 └── stub_llm.py             # patch_llm(monkeypatch, …) helper
@@ -114,8 +113,8 @@ These are load-bearing. Don't break them:
 - **Agent signature.** Every agent exposes `run(state: GraphState, *, trace_writer: TraceWriter | None = None) -> dict`. The dict is merged into state by LangGraph.
 - **Pure-function bias.** Agents return dicts, do not mutate state. Renderers consume final state and produce files; no LLM.
 - **Fail-soft at boundaries.** Tavily / Pexels / LlamaParse all return empty values on failure (logged). LLM calls retry up to `LLM_MAX_ATTEMPTS` (3) and then raise; on a schema-validation failure, `complete_json` feeds the specific pydantic error back into the retry prompt so the model can self-correct.
-- **Commits.** One logical change per commit. Real commit messages, not "WIP". Author commits under the user's identity: `git -c user.name=SirCoolerArc -c user.email=rishabhxkumar@gmail.com commit ...`. Include a `Co-Authored-By: Claude <noreply@anthropic.com>` trailer when committing code Claude wrote.
-- **Workflow.** Significant work uses the `superpowers:*` skills: brainstorming → writing-plans → subagent-driven-development. For small changes, just do them.
+- **Commits.** One logical change per commit, Conventional Commits style (`feat(render): …`, `fix(llm): …`). Real commit messages, not "WIP". Commit under the repo owner's GitHub noreply identity, never a personal email. Include a `Co-Authored-By: Claude <noreply@anthropic.com>` trailer when committing code Claude wrote.
+- **Workflow.** For significant work, write a short plan first (goal, files, tests), then implement in small commits. For small changes, just do them.
 
 ## Polish items — all DONE
 
