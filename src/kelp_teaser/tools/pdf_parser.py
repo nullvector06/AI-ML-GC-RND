@@ -4,8 +4,6 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from llama_parse import LlamaParse
-
 from kelp_teaser.config import LLAMA_CLOUD_API_KEY
 
 log = logging.getLogger(__name__)
@@ -17,6 +15,10 @@ def parse_pdf(file_path: Path) -> str:
         log.warning("LLAMA_CLOUD_API_KEY not set; skipping PDF: %s", file_path)
         return ""
     try:
+        # Imported here so that importing the pipeline (and running the tests) does not
+        # load the LlamaParse SDK, which is heavy and only needed for PDF inputs.
+        from llama_parse import LlamaParse
+
         parser = LlamaParse(
             api_key=LLAMA_CLOUD_API_KEY,
             result_type="markdown",
