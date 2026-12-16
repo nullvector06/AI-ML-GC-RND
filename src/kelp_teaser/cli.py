@@ -107,6 +107,8 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         company = args.company or input_path.name
         result = run_pipeline(company_name=company, input_path=input_path)
+        print(f"Deck:      {result.pptx_path}")
+        print(f"Citations: {result.citations_path}")
         return 0
     return 1
 

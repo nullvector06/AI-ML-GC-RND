@@ -4,12 +4,12 @@ from kelp_teaser.agents.planner import run as run_planner
 from kelp_teaser.graph.state import GraphState
 from kelp_teaser.schemas.plan import (
     ChartKind,
+    ChartSpecSkeleton,
     ComponentKind,
     DeckPlan,
-    Sector,
     SectionPlan,
+    Sector,
     SlidePlan,
-    ChartSpecSkeleton,
 )
 from tests.fixtures.stub_llm import patch_llm
 

@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 
 from kelp_teaser.graph.trace import TraceWriter
 

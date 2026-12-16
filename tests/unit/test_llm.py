@@ -109,7 +109,6 @@ class TestCompleteJsonRetryFeedback:
 class TestCostGuardrail:
     def test_check_cost_budget_under_warning_passes(self):
         from kelp_teaser.tools.llm import (
-            CostExceeded,
             check_cost_budget,
         )
         tracker = CostTracker()

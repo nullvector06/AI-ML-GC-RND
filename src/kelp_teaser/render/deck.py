@@ -23,7 +23,6 @@ from kelp_teaser.render.slide_components import (
 from kelp_teaser.schemas.plan import ComponentKind
 from kelp_teaser.schemas.slide import ComposedSection, ComposedSlide
 
-
 # Height weight per section kind. Charts/images/quadrants need real vertical
 # room; metric/kpi strips are short. Bullets are medium.
 _ROW_WEIGHTS: dict[ComponentKind, int] = {
@@ -171,5 +170,5 @@ def _render_section(slide, section: ComposedSection, *, x, y, w, h) -> None:
             (x, cy0 + half_h + theme.GUTTER),
             (x + half_w + theme.GUTTER, cy0 + half_h + theme.GUTTER),
         ]
-        for (px, py), bullet in zip(positions, section.bullets[:4]):
+        for (px, py), bullet in zip(positions, section.bullets[:4], strict=False):
             draw_bullet_list(slide, px, py, half_w, half_h, [bullet])

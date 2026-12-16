@@ -2,9 +2,9 @@ import pytest
 from pydantic import ValidationError
 
 from kelp_teaser.schemas.facts import (
-    SourceRef,
     Fact,
     IngestedDoc,
+    SourceRef,
     WebSnippet,
     parse_source_id,
 )
@@ -80,12 +80,11 @@ def test_parse_source_id_helper():
 
 
 from kelp_teaser.schemas.plan import (
-    Sector,
-    ChartKind,
     ComponentKind,
-    SectionPlan,
-    SlidePlan,
     DeckPlan,
+    SectionPlan,
+    Sector,
+    SlidePlan,
 )
 
 
@@ -153,11 +152,11 @@ def _three_minimal_slides() -> list[SlidePlan]:
 
 from kelp_teaser.schemas.slide import (
     Bullet,
-    MetricTile,
-    ChartSpec,
     ChartSeries,
+    ChartSpec,
     ComposedSection,
     ComposedSlide,
+    MetricTile,
 )
 
 
@@ -247,13 +246,13 @@ class TestChartSpec:
         assert c.series[0].values == [300, 380, 450]
 
 
+from kelp_teaser.schemas.citations import CitationRow, CitationTable
 from kelp_teaser.schemas.critic import (
     CriticIssue,
     CriticReport,
     CriticSeverity,
     Substitution,
 )
-from kelp_teaser.schemas.citations import CitationRow, CitationTable
 
 
 class TestCriticReport:

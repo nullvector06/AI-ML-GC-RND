@@ -3,8 +3,8 @@ from pathlib import Path
 from kelp_teaser.agents.researcher import (
     build_planner_brief,
     default_queries,
-    run as run_researcher,
 )
+from kelp_teaser.agents.researcher import run as run_researcher
 from kelp_teaser.graph.state import GraphState
 from kelp_teaser.schemas.facts import IngestedDoc, WebSnippet
 from kelp_teaser.tools.web_search import TavilyHit
@@ -73,6 +73,7 @@ def test_researcher_warns_and_traces_when_no_tavily_hits(monkeypatch, caplog):
     """When every Tavily query yields zero hits, log a warning AND record
     a 'web_research_empty' flag in the trace step."""
     import logging
+
     from kelp_teaser.graph.trace import TraceWriter
 
     monkeypatch.setattr(

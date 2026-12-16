@@ -80,7 +80,7 @@ def _attach_charts_and_images(
     """
     new_sections: list[ComposedSection] = []
     warnings: list[str] = []
-    paired = list(zip(slide_plan.sections, composed.sections))
+    paired = list(zip(slide_plan.sections, composed.sections, strict=False))
     for plan_sec, composed_sec in paired:
         if plan_sec.kind == ComponentKind.chart and composed_sec.chart is None:
             try:

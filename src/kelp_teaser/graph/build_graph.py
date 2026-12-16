@@ -16,13 +16,13 @@ from langgraph.types import Send
 from kelp_teaser.agents import (
     anonymizer,
     citation_tracker,
-    composer as composer_agent,
     critic,
     ingestor,
     planner,
     researcher,
     sector_classifier,
 )
+from kelp_teaser.agents import composer as composer_agent
 from kelp_teaser.graph.nodes import bind_node
 from kelp_teaser.graph.state import GraphState
 from kelp_teaser.graph.trace import TraceWriter

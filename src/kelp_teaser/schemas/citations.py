@@ -7,7 +7,6 @@ from pydantic import BaseModel, Field, field_validator
 
 from kelp_teaser.schemas.facts import parse_source_id
 
-
 ConfidenceLevel = Literal["High", "Medium", "Low"]
 
 

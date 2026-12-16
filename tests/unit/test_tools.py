@@ -1,7 +1,6 @@
 import io
 
 import pandas as pd
-import pytest
 
 from kelp_teaser.tools.excel_parser import flatten_workbook
 from kelp_teaser.tools.image_search import build_pexels_query_url

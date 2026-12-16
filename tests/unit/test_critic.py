@@ -1,18 +1,21 @@
 from pathlib import Path
 
-from kelp_teaser.agents.critic import (
-    deterministic_checks,
-    run as run_critic,
-)
+from kelp_teaser.agents.critic import deterministic_checks
+from kelp_teaser.agents.critic import run as run_critic
 from kelp_teaser.graph.state import GraphState
 from kelp_teaser.schemas.critic import CriticReport
 from kelp_teaser.schemas.facts import IngestedDoc
 from kelp_teaser.schemas.plan import (
-    ChartKind, ChartSpecSkeleton, ComponentKind, DeckPlan, Sector,
-    SectionPlan, SlidePlan,
+    ComponentKind,
+    DeckPlan,
+    SectionPlan,
+    Sector,
+    SlidePlan,
 )
 from kelp_teaser.schemas.slide import (
-    Bullet, ComposedSection, ComposedSlide, MetricTile,
+    Bullet,
+    ComposedSection,
+    ComposedSlide,
 )
 from tests.fixtures.stub_llm import patch_llm
 

@@ -1,9 +1,11 @@
-from pathlib import Path
 
 from kelp_teaser.cli import run_pipeline
 from kelp_teaser.schemas.critic import CriticReport
 from kelp_teaser.schemas.plan import (
-    ChartKind, ChartSpecSkeleton, ComponentKind, DeckPlan, SectionPlan, SlidePlan,
+    ComponentKind,
+    DeckPlan,
+    SectionPlan,
+    SlidePlan,
 )
 from kelp_teaser.schemas.slide import Bullet, ComposedSection, ComposedSlide
 from tests.fixtures.stub_llm import patch_llm
@@ -56,8 +58,10 @@ def test_run_pipeline_writes_pptx_and_citations(monkeypatch, tmp_path):
 def test_run_pipeline_records_cost_in_trace(monkeypatch, tmp_path):
     """trace.json must reflect the real CostTracker total, not 0.0."""
     import json
+
     import kelp_teaser.tools.llm as llm_module
-    from kelp_teaser.tools.llm import CostTracker as _RealCostTracker, GeminiCall
+    from kelp_teaser.tools.llm import CostTracker as _RealCostTracker
+    from kelp_teaser.tools.llm import GeminiCall
 
     monkeypatch.setattr("kelp_teaser.agents.researcher.web_search.search",
                         lambda query, max_results=5: [])

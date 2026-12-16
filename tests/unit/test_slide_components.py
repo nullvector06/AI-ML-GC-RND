@@ -6,12 +6,12 @@ from pptx.util import Inches
 
 from kelp_teaser.render import theme
 from kelp_teaser.render.slide_components import (
-    add_header,
     add_footer,
+    add_header,
     add_picture_cover,
+    draw_bullet_list,
     draw_container,
     draw_metric_tile,
-    draw_bullet_list,
 )
 from kelp_teaser.schemas.slide import Bullet, MetricTile
 

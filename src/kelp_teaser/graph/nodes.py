@@ -1,7 +1,7 @@
 """Thin LangGraph node adapters: bind a TraceWriter to each agent's run()."""
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 from kelp_teaser.graph.state import GraphState
 from kelp_teaser.graph.trace import TraceWriter

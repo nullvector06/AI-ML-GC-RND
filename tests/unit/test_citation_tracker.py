@@ -5,7 +5,10 @@ from kelp_teaser.graph.state import GraphState
 from kelp_teaser.schemas.facts import IngestedDoc, WebSnippet
 from kelp_teaser.schemas.plan import ComponentKind
 from kelp_teaser.schemas.slide import (
-    Bullet, ComposedSection, ComposedSlide, MetricTile,
+    Bullet,
+    ComposedSection,
+    ComposedSlide,
+    MetricTile,
 )
 
 

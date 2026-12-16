@@ -5,7 +5,7 @@ just shapes and text styled per `theme.py`.
 """
 from __future__ import annotations
 
-from typing import Iterable
+from collections.abc import Iterable
 
 from PIL import Image
 from pptx.enum.shapes import MSO_SHAPE

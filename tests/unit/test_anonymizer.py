@@ -3,10 +3,16 @@ from pathlib import Path
 from kelp_teaser.agents.anonymizer import run as run_anonymizer
 from kelp_teaser.graph.state import GraphState
 from kelp_teaser.schemas.plan import (
-    ChartKind, ChartSpecSkeleton, ComponentKind, DeckPlan, SectionPlan, SlidePlan,
+    ComponentKind,
+    DeckPlan,
+    SectionPlan,
+    SlidePlan,
 )
 from kelp_teaser.schemas.slide import (
-    Bullet, ComposedSection, ComposedSlide, MetricTile,
+    Bullet,
+    ComposedSection,
+    ComposedSlide,
+    MetricTile,
 )
 from tests.fixtures.stub_llm import patch_llm
 

@@ -1,9 +1,7 @@
 from pathlib import Path
 
-from kelp_teaser.agents.sector_classifier import (
-    SectorClassification,
-    run as run_classifier,
-)
+from kelp_teaser.agents.sector_classifier import SectorClassification
+from kelp_teaser.agents.sector_classifier import run as run_classifier
 from kelp_teaser.graph.state import GraphState
 from kelp_teaser.schemas.plan import Sector
 from tests.fixtures.stub_llm import patch_llm

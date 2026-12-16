@@ -17,10 +17,10 @@ from google.genai import types as genai_types
 from pydantic import BaseModel
 
 from kelp_teaser.config import (
+    COST_HARD_ABORT,
+    COST_SOFT_WARNING,
     GEMINI_API_KEY,
     LLM_MAX_ATTEMPTS,
-    COST_SOFT_WARNING,
-    COST_HARD_ABORT,
 )
 
 log = logging.getLogger(__name__)

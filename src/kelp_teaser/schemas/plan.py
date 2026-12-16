@@ -52,7 +52,7 @@ class SectionPlan(BaseModel):
     note: str = ""
 
     @model_validator(mode="after")
-    def _validate_kind_specific_fields(self) -> "SectionPlan":
+    def _validate_kind_specific_fields(self) -> SectionPlan:
         if self.kind == ComponentKind.chart and self.chart_spec is None:
             raise ValueError("SectionPlan(kind=chart) requires chart_spec")
         if self.kind == ComponentKind.hero_image and not self.image_brief:

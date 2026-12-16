@@ -3,8 +3,8 @@ from pptx.util import Pt
 
 from kelp_teaser.render import theme
 from kelp_teaser.render.deck import render_deck
-from kelp_teaser.schemas.slide import Bullet, ComposedSection, ComposedSlide
 from kelp_teaser.schemas.plan import ComponentKind
+from kelp_teaser.schemas.slide import Bullet, ComposedSection, ComposedSlide
 
 
 def _slide(i):

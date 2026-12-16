@@ -90,9 +90,10 @@ def test_bar_chart_has_data_labels(tmp_path):
     readable without reading the axis."""
     from pptx import Presentation
     from pptx.util import Inches
+
     from kelp_teaser.render.charts import render_chart
-    from kelp_teaser.schemas.slide import ChartSpec, ChartSeries
     from kelp_teaser.schemas.plan import ChartKind
+    from kelp_teaser.schemas.slide import ChartSeries, ChartSpec
 
     prs = Presentation()
     slide = prs.slides.add_slide(prs.slide_layouts[6])

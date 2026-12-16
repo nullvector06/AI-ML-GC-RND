@@ -90,8 +90,8 @@ def test_render_deck_fails_soft_when_hero_image_path_missing(tmp_path):
 
 
 def _chart_slide() -> ComposedSlide:
-    from kelp_teaser.schemas.slide import ChartSpec, ChartSeries
     from kelp_teaser.schemas.plan import ChartKind
+    from kelp_teaser.schemas.slide import ChartSeries, ChartSpec
     chart = ChartSpec(
         chart_kind=ChartKind.revenue_growth_bar,
         title="Revenue",
@@ -128,9 +128,10 @@ def test_chart_then_bullets_render_side_by_side(tmp_path):
     render in the same horizontal band (chart on left half, bullets on
     right half) rather than stacked full width."""
     from pptx import Presentation
+
     from kelp_teaser.render import theme
-    from kelp_teaser.schemas.slide import ChartSpec, ChartSeries
     from kelp_teaser.schemas.plan import ChartKind
+    from kelp_teaser.schemas.slide import ChartSeries, ChartSpec
     chart = ChartSpec(chart_kind=ChartKind.revenue_growth_bar, title="Rev",
                       categories=["FY24", "FY25"],
                       series=[ChartSeries(name="R", values=[1.0, 2.0])],

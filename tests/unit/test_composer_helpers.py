@@ -1,4 +1,3 @@
-from pathlib import Path
 
 from kelp_teaser.agents.composer import build_source_context, compose_slide
 from kelp_teaser.schemas.facts import IngestedDoc, WebSnippet
@@ -13,7 +12,6 @@ from kelp_teaser.schemas.slide import (
     Bullet,
     ComposedSection,
     ComposedSlide,
-    MetricTile,
 )
 from tests.fixtures.stub_llm import patch_llm
 

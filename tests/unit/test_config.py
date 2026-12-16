@@ -1,4 +1,3 @@
-from pathlib import Path
 from kelp_teaser import config
 
 

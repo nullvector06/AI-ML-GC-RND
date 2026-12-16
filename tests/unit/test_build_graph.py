@@ -1,16 +1,18 @@
-from pathlib import Path
 
 from kelp_teaser.graph.build_graph import build_graph
 from kelp_teaser.graph.state import GraphState
 from kelp_teaser.graph.trace import TraceWriter
 from kelp_teaser.schemas.critic import CriticReport
-from kelp_teaser.schemas.facts import IngestedDoc, WebSnippet
 from kelp_teaser.schemas.plan import (
-    ChartKind, ChartSpecSkeleton, ComponentKind, DeckPlan, Sector,
-    SectionPlan, SlidePlan,
+    ComponentKind,
+    DeckPlan,
+    SectionPlan,
+    SlidePlan,
 )
 from kelp_teaser.schemas.slide import (
-    Bullet, ComposedSection, ComposedSlide,
+    Bullet,
+    ComposedSection,
+    ComposedSlide,
 )
 from tests.fixtures.stub_llm import patch_llm
 

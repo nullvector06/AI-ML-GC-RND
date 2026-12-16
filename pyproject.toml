@@ -40,3 +40,17 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# `class X(str, Enum)` is kept on purpose: StrEnum changes str() output, which prompts rely on.
+ignore = ["UP042"]
+
+[tool.ruff.lint.per-file-ignores]
+# Imports are grouped next to the schema section they test.
+"tests/unit/test_schemas.py" = ["E402"]

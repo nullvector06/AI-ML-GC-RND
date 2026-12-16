@@ -1,6 +1,7 @@
+import jinja2
 import pytest
 
-from kelp_teaser.tools.prompt_loader import Prompt, load_prompt, PromptNotFoundError
+from kelp_teaser.tools.prompt_loader import Prompt, PromptNotFoundError, load_prompt
 
 
 def test_load_known_prompt_returns_prompt_instance():
@@ -27,5 +28,5 @@ def test_prompt_render_raises_on_missing_variable(tmp_path, monkeypatch):
     prompt_file.write_text("Hello {{ name }}")
     monkeypatch.setattr("kelp_teaser.tools.prompt_loader.PROMPTS_DIR", tmp_path)
     p = load_prompt("demo")
-    with pytest.raises(Exception):  # jinja2.UndefinedError
+    with pytest.raises(jinja2.UndefinedError):
         p.render()
