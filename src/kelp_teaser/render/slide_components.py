@@ -114,27 +114,27 @@ def draw_metric_tile(slide, x: Emu, y: Emu, w: Emu, h: Emu, tile: MetricTile) ->
 
 
 def add_picture_cover(slide, image_path: str, x, y, w, h):
-    """Place an image filling the (x,y,w,h) box while preserving aspect
-    ratio (scale-to-cover, centered). Returns the picture shape.
+    """Fill the (x,y,w,h) box with the image, preserving its aspect ratio
+    (scale-to-cover, centered). Returns the picture shape.
 
-    The image is scaled so the box is fully covered; overflow is centered.
-    This avoids the squashing that add_picture(width=w, height=h) causes.
+    The picture is placed exactly on the box and the excess is cropped away,
+    so it never spills over neighbouring sections, the header or the footer.
+    Stretching to the box instead (add_picture(width=w, height=h)) would distort it.
     """
     with Image.open(image_path) as im:
         iw, ih = im.size
+    pic = slide.shapes.add_picture(image_path, int(x), int(y), int(w), int(h))
     box_ratio = w / h
     img_ratio = iw / ih
     if img_ratio > box_ratio:
-        # Image is wider than box: match height, overflow width.
-        new_h = h
-        new_w = int(h * img_ratio)
+        # Image is wider than the box: crop equally from left and right.
+        excess = (1 - box_ratio / img_ratio) / 2
+        pic.crop_left = pic.crop_right = excess
     else:
-        # Image is taller than box: match width, overflow height.
-        new_w = w
-        new_h = int(w / img_ratio)
-    px = int(x - (new_w - w) / 2)
-    py = int(y - (new_h - h) / 2)
-    return slide.shapes.add_picture(image_path, px, py, int(new_w), int(new_h))
+        # Image is taller than the box: crop equally from top and bottom.
+        excess = (1 - img_ratio / box_ratio) / 2
+        pic.crop_top = pic.crop_bottom = excess
+    return pic
 
 
 def draw_bullet_list(slide, x: Emu, y: Emu, w: Emu, h: Emu,

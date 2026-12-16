@@ -71,15 +71,30 @@ def _make_wide_image(path: Path) -> None:
 
 
 def test_add_picture_cover_preserves_aspect_ratio(tmp_path):
-    """A 4:1 image placed in a 2:1 box must keep its 4:1 aspect ratio
-    (scaled to cover), not be squashed to the box ratio."""
+    """A 4:1 image in a 2:1 box is cropped to 2:1, not squashed: the visible
+    part of the image has the same proportions as the shape that shows it."""
     img = tmp_path / "wide.png"
-    _make_wide_image(img)
+    _make_wide_image(img)  # 400 x 100
 
     prs = Presentation()
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     # Box is 6in x 3in (2:1).
     pic = add_picture_cover(slide, str(img),
                             Inches(1), Inches(1), Inches(6), Inches(3))
-    ratio = pic.width / pic.height
-    assert abs(ratio - 4.0) < 0.05, f"aspect not preserved: {ratio}"
+    visible_w = 400 * (1 - pic.crop_left - pic.crop_right)
+    visible_h = 100 * (1 - pic.crop_top - pic.crop_bottom)
+    assert abs(visible_w / visible_h - pic.width / pic.height) < 0.01, "image is distorted"
+    assert abs(pic.crop_left - pic.crop_right) < 1e-9, "crop is not centered"
+
+
+def test_add_picture_cover_stays_inside_its_box(tmp_path):
+    """Regression: the cover-fit image used to overflow its box and cover the
+    rest of the slide. It must sit exactly on the box, for wide and tall images."""
+    prs = Presentation()
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    box = (Inches(1), Inches(2), Inches(6), Inches(3))
+    for name, size in (("wide.png", (400, 100)), ("tall.png", (100, 400))):
+        path = tmp_path / name
+        Image.new("RGB", size, (120, 120, 200)).save(path)
+        pic = add_picture_cover(slide, str(path), *box)
+        assert (pic.left, pic.top, pic.width, pic.height) == box, name

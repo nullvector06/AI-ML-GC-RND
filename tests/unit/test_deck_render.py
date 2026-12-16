@@ -1,5 +1,6 @@
 import pytest
 from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.util import Inches
 
 from kelp_teaser.render.deck import render_deck
@@ -148,3 +149,25 @@ def test_chart_then_bullets_render_side_by_side(tmp_path):
     chart_shape = next(sh for sh in s.shapes if sh.has_chart)
     # Chart occupies roughly the left half, not the full content width.
     assert chart_shape.width < theme.CONTENT_W * 0.65
+
+
+def test_metric_tile_text_does_not_overlap_the_next_row(tmp_path):
+    """Regression: tile rows were sized by weight like every other row, which left
+    a metric row too short for its value, label and subtext, so the subtext ran
+    into the section below."""
+    tiles = ComposedSection(kind=ComponentKind.metric_tile, metrics=[
+        MetricTile(value="530+", label="Developers", subtext="Deep talent pool", source_id="doc:x.md"),
+    ])
+    bullets = ComposedSection(kind=ComponentKind.bullet_list, bullets=[
+        Bullet(text="first row below", source_id="doc:x.md"),
+    ])
+    first = ComposedSlide(index=0, title="Overview", sections=[tiles, bullets, bullets])
+    out = tmp_path / "teaser.pptx"
+    render_deck(slides=[first, _bullet(1), _bullet(2)], codename="Project Halo", out_path=out)
+
+    shapes = list(Presentation(str(out)).slides[0].shapes)
+    subtext = next(s for s in shapes if s.has_text_frame and s.text_frame.text == "Deep talent pool")
+    # The next section's container box is the first auto-shape that starts below the subtext.
+    next_box_top = min(s.top for s in shapes
+                       if s.shape_type == MSO_SHAPE_TYPE.AUTO_SHAPE and s.top > subtext.top)
+    assert subtext.top + subtext.height <= next_box_top

@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from pptx import Presentation
-from pptx.util import Inches
+from pptx.util import Emu, Inches
 
 from kelp_teaser.render import theme
 from kelp_teaser.render.charts import render_chart
@@ -34,6 +34,18 @@ _ROW_WEIGHTS: dict[ComponentKind, int] = {
     ComponentKind.metric_tile: 1,
     ComponentKind.kpi_strip: 1,
 }
+
+# Metric tiles lay out text at fixed offsets (value, label, subtext), so a tile row
+# needs a fixed height; proportional weights squeezed it to ~0.5in next to two charts.
+_TILE_KINDS = (ComponentKind.metric_tile, ComponentKind.kpi_strip)
+_TILE_ROW_H = Inches(1.45)  # value + label + subtext
+_TILE_ROW_H_NO_SUBTEXT = Inches(1.1)  # value + label
+
+
+def _tile_row_height(section: ComposedSection) -> Emu | None:
+    if section.kind not in _TILE_KINDS:
+        return None
+    return _TILE_ROW_H if any(m.subtext for m in section.metrics) else _TILE_ROW_H_NO_SUBTEXT
 
 
 def render_deck(*, slides: list[ComposedSlide], codename: str, out_path: Path) -> Path:
@@ -71,17 +83,31 @@ def _render_slide(prs, composed: ComposedSlide, codename: str) -> None:
     # own unit weighted by its kind.
     secs = composed.sections
     render_weights: list[int] = []
+    fixed_heights: list[Emu | None] = []
     j = 0
     while j < len(secs):
         if (secs[j].kind == ComponentKind.chart
                 and j + 1 < len(secs)
                 and secs[j + 1].kind == ComponentKind.bullet_list):
             render_weights.append(_ROW_WEIGHTS[ComponentKind.chart])
+            fixed_heights.append(None)
             j += 2
         else:
             render_weights.append(_ROW_WEIGHTS.get(secs[j].kind, 2))
+            fixed_heights.append(_tile_row_height(secs[j]))
             j += 1
-    total_weight = sum(render_weights) or 1
+    # Tile rows get their fixed height; the other rows share what is left by weight.
+    # If tiles alone would overflow the slide, fall back to plain proportional rows.
+    fixed_total = sum(h for h in fixed_heights if h is not None)
+    flexible_weight = sum(w for w, h in zip(render_weights, fixed_heights, strict=True) if h is None)
+    if fixed_total >= content_h or (flexible_weight == 0 and fixed_total > 0):
+        fixed_heights = [None] * len(render_weights)
+        fixed_total, flexible_weight = 0, sum(render_weights)
+    flexible_h = content_h - fixed_total
+    row_heights = [
+        h if h is not None else flexible_h * w / (flexible_weight or 1)
+        for w, h in zip(render_weights, fixed_heights, strict=True)
+    ]
 
     y_cursor = theme.HEADER_HEIGHT + Inches(0.2)
     unit_idx = 0
@@ -89,7 +115,7 @@ def _render_slide(prs, composed: ComposedSlide, codename: str) -> None:
     while i < len(secs):
         sec = secs[i]
         nxt = secs[i + 1] if i + 1 < len(secs) else None
-        row_h = content_h * render_weights[unit_idx] / total_weight
+        row_h = row_heights[unit_idx]
         # Composite: chart + adjacent bullet_list -> side-by-side band.
         if (sec.kind == ComponentKind.chart
                 and nxt is not None
