@@ -13,6 +13,16 @@ Investment bankers write "blind teasers": short decks that pitch a company to bu
 
 It started as a submission to the Kelp "Automated Deal Flow" hackathon (January 2026) and was then rebuilt from a fixed 4-slide script into the agent system described here.
 
+## Sample output
+
+A real run on the Ksolves data pack (`data/inputs/Ksolves/`): 15 Gemini calls, 2.4 minutes, $0.16. The planner picked the codename "Project Nexus" and classified the company as SaaS / IT Services & ERP (confidence 0.95). The deck below is exactly what the pipeline wrote; the charts are native, editable PowerPoint charts.
+
+![Slide 1: executive overview with metric tiles and capability bullets](docs/images/sample-slide-1.png)
+![Slide 2: revenue growth chart, geographic split and margin KPIs](docs/images/sample-slide-2.png)
+![Slide 3: investment thesis with a stock photo from Pexels](docs/images/sample-slide-3.png)
+
+The company's name never appears in the deck. The Critic did flag one of its product names ("Dashboard Ninja") on slides 1 and 3 as a blocking leak, which is the anonymization gap listed under [Known limitations](#known-limitations).
+
 ## How it works
 
 Nine specialised agents run as a LangGraph state machine. The three slides are composed in parallel.
@@ -34,15 +44,15 @@ flowchart LR
 | Agent | Model | What it does |
 |---|---|---|
 | Ingestor | none | Parses the data pack into source-tagged facts (LlamaParse for PDFs, pandas for Excel). |
-| Researcher | Flash | Adds public context from a Tavily web search and writes a brief for the Planner. |
-| SectorClassifier | Flash | Picks one of 9 sectors (SaaS, Pharma, Manufacturing, …), which steers the layout. |
-| Planner | Pro | Assigns a codename and decides which sections each slide gets and which visual each section uses (chart, KPI strip, metric tiles, quadrant, product grid, hero image, bullets). |
-| Composer ×3 | Pro | Writes each slide in parallel. Calls **ChartDesigner** for charts (6 kinds) and **ImageCurator** (Pexels) for images. |
-| Anonymizer | Flash | Scrubs the company name and other identifying terms the Planner flagged. |
-| Critic | Flash + rules | Checks for name leaks and for claims whose `source_id` doesn't exist. |
+| Researcher | Fast | Adds public context from a Tavily web search and writes a brief for the Planner. |
+| SectorClassifier | Fast | Picks one of 9 sectors (SaaS, Pharma, Manufacturing, …), which steers the layout. |
+| Planner | Smart | Assigns a codename and decides which sections each slide gets and which visual each section uses (chart, KPI strip, metric tiles, quadrant, product grid, hero image, bullets). |
+| Composer ×3 | Smart | Writes each slide in parallel. Calls **ChartDesigner** for charts (6 kinds) and **ImageCurator** (Pexels) for images. |
+| Anonymizer | Fast | Scrubs the company name and other identifying terms the Planner flagged. |
+| Critic | Fast + rules | Checks for name leaks and for claims whose `source_id` doesn't exist. |
 | CitationTracker | none | Collects every claim and its source into the citations table. |
 
-"Flash" and "Pro" are Gemini 2.5 Flash and Gemini 2.5 Pro. Set `KELP_MODEL_SMART=gemini-2.5-flash` to run everything on Flash.
+"Fast" is `gemini-3.5-flash-lite` and "Smart" is `gemini-3.8-flash`. Override them with `KELP_MODEL_FAST` and `KELP_MODEL_SMART`.
 
 ## Design decisions
 
@@ -83,12 +93,12 @@ kelp-teaser run data/inputs/Ksolves/
 
 The output goes to `data/outputs/<company>_<run_id>/`: `teaser.pptx`, `citations.docx`, `trace.json`, and `intermediate/` with every agent's JSON.
 
-Cost per deck, as measured during development: about $0.01–0.02 with everything on Gemini Flash (`KELP_MODEL_SMART=gemini-2.5-flash`), and about $0.20–0.40 with the default Pro model for the Planner and Composer.
+A run with the default models costs about $0.15–0.20 at paid-tier prices (the sample above: $0.16). Set `KELP_MODEL_SMART=gemini-3.5-flash-lite` for a cheaper run. If your key fails, the run stops within seconds with a one-line error instead of retrying.
 
 ## Tests
 
 ```bash
-pytest -q              # 121 tests, no API keys or network needed
+pytest -q              # 132 tests, no API keys or network needed
 ruff check src tests
 ```
 
@@ -111,8 +121,8 @@ docs/design.md  # design doc
 
 ## Known limitations
 
-- Anonymization catches most identifying details but not all; on some runs the Critic still flags a residual leak in its report.
-- Hero images are cover-fitted and can be cropped tightly.
+- Anonymization catches the company name but not every identifying detail: in the sample, a product name slipped through. The Critic flags these in its report, but there is no automatic second pass to fix them yet.
+- Long bullet lists can still crowd their box, and a donut chart's legend can drop entries in a short row.
 - `llama-parse` is deprecated upstream. It's pinned below 0.7 and only loaded for PDF inputs; moving to the new `llama-cloud` SDK is the next maintenance task.
 
 ## License

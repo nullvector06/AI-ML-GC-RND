@@ -17,11 +17,11 @@ The v2 architecture is documented in [docs/design.md](docs/design.md). Read it b
 | **Phase C — Live API + polish** (5 observability fixes; live Gemini runs verified) | Merged to `main` | ✓ |
 | **Render + anonymization pass** (weighted-row layout so charts render, chart data labels, aspect-preserving hero images, side-by-side chart+commentary band, entity-aware anonymization) | Merged to `main` | ✓ |
 
-**Current test baseline: 121 passing** (stubbed, no live API). Run `pytest -q`; `ruff check src tests` must be clean. CI runs both on every push.
+**Current test baseline: 132 passing** (stubbed, no live API). Run `pytest -q`; `ruff check src tests` must be clean. CI runs both on every push.
 
-All work is on **`main`** (solo experimentation directly on main — the earlier two-worktree / phase-branch split was consolidated 2026-07-07). The pipeline runs live end-to-end on real data (~$0.01–0.02/deck with `KELP_MODEL_SMART=gemini-2.5-flash`).
+All work is on **`main`**. The pipeline runs live end-to-end on real data: about $0.16 per deck with the default models (`gemini-3.5-flash-lite` fast, `gemini-3.8-flash` smart; Google retired `gemini-2.5-*` for new keys in late 2026).
 
-**Known limitations (intentionally left as "good enough"):** hero images are cover-fit and can overflow their box (slightly out of proportion); anonymization generalizes most but not all identifying entities, so the Critic may still flag a residual blocking leak on some runs. These are documented, not bugs to chase.
+**Known limitations (intentionally left as "good enough"):** anonymization generalizes most but not all identifying entities (e.g. product names), so the Critic may still flag a residual blocking leak on some runs; long bullet lists can crowd their box. Hero images are now cropped to their box and tile rows get a fixed height.
 
 ## How to work in this repo
 
@@ -36,13 +36,13 @@ cp .env.example .env  # populate API keys when you need them
 ```bash
 pytest -v
 ```
-Expect **121 passed**. No live API calls happen during tests — `tests/fixtures/stub_llm.py` monkeypatches `complete_text`/`complete_json` with canned responses.
+Expect **132 passed**. No live API calls happen during tests — `tests/fixtures/stub_llm.py` monkeypatches `complete_text`/`complete_json` with canned responses.
 
 ### Run the pipeline (real Gemini API)
 ```bash
 kelp-teaser run data/inputs/Ksolves/
 ```
-Outputs land at `data/outputs/<company>_<run_id>/teaser.pptx`, `citations.docx`, `trace.json`. Don't run this without `.env` configured. Cost: ~$0.20–0.40 per run on real Gemini.
+Outputs land at `data/outputs/<company>_<run_id>/teaser.pptx`, `citations.docx`, `trace.json`. Don't run this without `.env` configured. Cost: about $0.16 per run with the default models.
 
 ### Folder layout
 ```
@@ -90,7 +90,7 @@ data/inputs/<Company>/      # one folder per test company (6 onepagers shipped)
 data/outputs/               # per-run artifacts; gitignored
 docs/design.md              # the design doc (source of architectural truth)
 archive/v1/                 # old code preserved for reference
-tests/unit/                 # 121 tests; no LLM calls
+tests/unit/                 # 132 tests; no LLM calls
 tests/fixtures/
 ├── ksolves_data_pack/      # minimal fixture used by the end-to-end smoke test
 └── stub_llm.py             # patch_llm(monkeypatch, …) helper
@@ -120,7 +120,7 @@ These are load-bearing. Don't break them:
 
 The five Phase-B-review polish items are all implemented and merged: Critic `judgment_unavailable` synthetic warning; `cli.py` records real cost into `trace.json`; Researcher warns on zero Tavily hits; Composer surfaces ChartDesigner/ImageCurator failures as warnings; `render/deck.py` asserts contiguous slide indices. The render + anonymization pass (see status table) landed on top of these.
 
-If picking the project back up, the two documented rough edges are the natural next targets: hero-image proportion (cover-fit overflow in `render/deck.py`'s `hero_image` branch + `add_picture_cover` in `render/slide_components.py`) and residual anonymization leaks (strengthen `agents/anonymizer.py` / the `identifier_terms` the Planner emits, or add a bounded Critic→Anonymizer revision pass — the latter was deferred to "v3" in the spec).
+If picking the project back up, the natural next target is residual anonymization leaks: strengthen `agents/anonymizer.py` / the `identifier_terms` the Planner emits, or add a bounded Critic→Anonymizer revision pass (deferred to "v3" in the spec). The `llama-parse` → `llama-cloud` migration is the main maintenance item.
 
 ## What NOT to do
 
