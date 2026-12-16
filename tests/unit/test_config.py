@@ -1,4 +1,7 @@
+import os
+
 from kelp_teaser import config
+from kelp_teaser.tools.llm import estimate_cost_usd
 
 
 def test_repo_root_resolves_to_directory_containing_pyproject():
@@ -11,11 +14,14 @@ def test_default_paths_are_under_repo_root():
     assert config.DATA_OUTPUTS_DIR == config.REPO_ROOT / "data" / "outputs"
 
 
-def test_model_ids_are_defined():
-    assert config.MODEL_FAST == "gemini-2.5-flash"
-    # MODEL_SMART defaults to gemini-2.5-pro but can be overridden via the
-    # KELP_MODEL_SMART env var (e.g. for free-tier smoke runs on Flash).
-    assert config.MODEL_SMART in ("gemini-2.5-pro", "gemini-2.5-flash")
+def test_models_default_but_can_be_overridden_from_env():
+    assert config.MODEL_FAST == os.getenv("KELP_MODEL_FAST", config.DEFAULT_MODEL_FAST)
+    assert config.MODEL_SMART == os.getenv("KELP_MODEL_SMART", config.DEFAULT_MODEL_SMART)
+
+
+def test_default_models_are_priced_so_cost_guardrails_work():
+    for model in (config.DEFAULT_MODEL_FAST, config.DEFAULT_MODEL_SMART):
+        assert estimate_cost_usd(model, 1_000_000, 1_000_000) > 0, model
 
 
 def test_cost_guardrails_are_sane():

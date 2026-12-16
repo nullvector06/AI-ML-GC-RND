@@ -19,11 +19,13 @@ TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")
 LLAMA_CLOUD_API_KEY = os.getenv("LLAMA_CLOUD_API_KEY")
 PEXELS_API_KEY = os.getenv("PEXELS_API_KEY")
 
-# Model IDs. MODEL_SMART can be overridden via KELP_MODEL_SMART env var
-# (e.g. to point Planner/Composer at Flash for free-tier smoke runs, since
-# gemini-2.5-pro has zero free-tier quota as of 2026).
-MODEL_FAST = "gemini-2.5-flash"
-MODEL_SMART = os.getenv("KELP_MODEL_SMART", "gemini-2.5-pro")
+# Model IDs. Google retired gemini-2.5-* for new API keys in late 2026; these defaults
+# are its recommended replacements. Override with KELP_MODEL_FAST / KELP_MODEL_SMART
+# (e.g. KELP_MODEL_SMART=gemini-3.5-flash-lite for the cheapest possible run).
+DEFAULT_MODEL_FAST = "gemini-3.5-flash-lite"  # Researcher, Classifier, Charts, Images, Anonymizer, Critic
+DEFAULT_MODEL_SMART = "gemini-3.8-flash"  # Planner and Composer
+MODEL_FAST = os.getenv("KELP_MODEL_FAST", DEFAULT_MODEL_FAST)
+MODEL_SMART = os.getenv("KELP_MODEL_SMART", DEFAULT_MODEL_SMART)
 
 # Cost guardrails (USD)
 COST_SOFT_WARNING = 2.00

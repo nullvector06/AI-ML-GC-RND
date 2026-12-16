@@ -26,18 +26,27 @@ from kelp_teaser.config import (
 
 log = logging.getLogger(__name__)
 
-# Indicative Gemini pricing (USD per 1M tokens). Adjust as Google updates rates.
-# Source: https://ai.google.dev/pricing as of 2026-Q1. Numbers here are conservative.
+# Indicative Gemini pricing (USD per 1M tokens, standard paid tier). Adjust as Google
+# updates rates. Source: https://ai.google.dev/gemini-api/docs/pricing, checked 2026-12-16.
+# Where a price rises on a known date, the higher price is used so the guardrails stay safe.
 _PRICING_USD_PER_1M: dict[str, tuple[float, float]] = {
     # model: (input_per_1m, output_per_1m)
+    "gemini-3.5-flash-lite": (0.30, 2.50),
+    "gemini-3.8-flash": (1.50, 7.50),
+    "gemini-3.1-flash-lite": (0.25, 1.50),
     "gemini-2.5-flash": (0.075, 0.30),
     "gemini-2.5-pro": (1.25, 10.00),
 }
+_warned_unpriced: set[str] = set()
 
 
 def estimate_cost_usd(model: str, prompt_tokens: int, output_tokens: int) -> float:
     rates = _PRICING_USD_PER_1M.get(model)
     if rates is None:
+        if model not in _warned_unpriced:
+            _warned_unpriced.add(model)
+            log.warning("No price known for %s: its cost is counted as $0, so the cost "
+                        "guardrails cannot protect this run. Add it to _PRICING_USD_PER_1M.", model)
         return 0.0
     in_rate, out_rate = rates
     return (prompt_tokens / 1_000_000) * in_rate + (output_tokens / 1_000_000) * out_rate
