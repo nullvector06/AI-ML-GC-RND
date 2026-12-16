@@ -17,6 +17,7 @@ from kelp_teaser.graph.state import GraphState
 from kelp_teaser.graph.trace import TraceWriter
 from kelp_teaser.render.citations_doc import render_citations_doc
 from kelp_teaser.render.deck import render_deck
+from kelp_teaser.tools.llm import LLMFatalError
 
 log = logging.getLogger(__name__)
 
@@ -106,7 +107,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Input path does not exist: {input_path}", file=sys.stderr)
             return 2
         company = args.company or input_path.name
-        result = run_pipeline(company_name=company, input_path=input_path)
+        try:
+            result = run_pipeline(company_name=company, input_path=input_path)
+        except LLMFatalError as e:
+            print(f"Error: {e}", file=sys.stderr)
+            return 1
         print(f"Deck:      {result.pptx_path}")
         print(f"Citations: {result.citations_path}")
         return 0

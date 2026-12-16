@@ -83,6 +83,8 @@ def _summarize_hit(company: str, hit) -> str:
     )
     try:
         return llm.complete_text(MODEL_FAST, prompt, temperature=0.2)
+    except llm.LLMFatalError:
+        raise  # bad key / budget: stop the run, don't fall back
     except Exception as e:  # noqa: BLE001
         log.error("Researcher summarize failed for %s: %s", hit.url, e)
         return hit.content[:500]

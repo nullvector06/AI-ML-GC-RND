@@ -32,6 +32,8 @@ def curate_image(section: SectionPlan, *, sector: str, out_dir: Path) -> HeroIma
     )
     try:
         plan = llm.complete_json(MODEL_FAST, prompt, ImageQueries)
+    except llm.LLMFatalError:
+        raise  # bad key / budget: stop the run, don't fall back
     except Exception as e:  # noqa: BLE001
         log.error("ImageCurator query gen failed: %s", e)
         return None

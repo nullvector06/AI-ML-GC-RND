@@ -88,6 +88,8 @@ def _attach_charts_and_images(
                     plan_sec, source_context=source_context,
                 )
                 composed_sec = composed_sec.model_copy(update={"chart": chart})
+            except llm.LLMFatalError:
+                raise  # bad key / budget: stop the run, don't fall back
             except Exception as e:  # noqa: BLE001
                 msg = (f"chart_missing: ChartDesigner failed for slide "
                        f"{composed.index}: {e}")
@@ -106,6 +108,8 @@ def _attach_charts_and_images(
                            f"slide {composed.index}")
                     log.warning(msg)
                     warnings.append(msg)
+            except llm.LLMFatalError:
+                raise  # bad key / budget: stop the run, don't fall back
             except Exception as e:  # noqa: BLE001
                 msg = (f"image_missing: ImageCurator failed for slide "
                        f"{composed.index}: {e}")

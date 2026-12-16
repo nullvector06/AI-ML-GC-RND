@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from google import genai
+from google.genai import errors as genai_errors
 from google.genai import types as genai_types
 from pydantic import BaseModel
 
@@ -73,8 +74,31 @@ class CostTracker:
             return sum(self.by_model.values())
 
 
-class CostExceeded(RuntimeError):
+class LLMFatalError(RuntimeError):
+    """A failure that retrying cannot fix (bad or missing API key, unknown model,
+    malformed request, cost budget exhausted). It is never retried, and agents must
+    not swallow it into a fallback: the run should stop with a clear message."""
+
+
+class CostExceeded(LLMFatalError):
     pass
+
+
+# Client errors (4xx) worth retrying: request timeout and rate limiting.
+_RETRYABLE_CLIENT_CODES = frozenset({408, 429})
+
+
+def _fatal_from_client_error(e: genai_errors.ClientError) -> LLMFatalError:
+    detail = f"{e.code} {e.status or ''}: {e.message or e}".strip()
+    if "API_KEY" in str(e) or e.code in (401, 403):
+        return LLMFatalError(
+            f"Gemini rejected the request ({detail}). Check GEMINI_API_KEY in your .env."
+        )
+    if e.code == 404:
+        return LLMFatalError(
+            f"Gemini model not found ({detail}). Check MODEL_FAST / KELP_MODEL_SMART."
+        )
+    return LLMFatalError(f"Gemini rejected the request ({detail}).")
 
 
 def check_cost_budget(tracker: CostTracker, *, soft_warning: float,
@@ -100,7 +124,7 @@ def _get_client() -> genai.Client:
     global _client
     if _client is None:
         if not GEMINI_API_KEY:
-            raise RuntimeError("GEMINI_API_KEY not set; cannot call Gemini")
+            raise LLMFatalError("GEMINI_API_KEY is not set. Add it to your .env (see .env.example).")
         _client = genai.Client(api_key=GEMINI_API_KEY)
     return _client
 
@@ -138,6 +162,14 @@ def complete_text(
                     hard_abort=COST_HARD_ABORT,
                 )
             return text
+        except LLMFatalError:
+            raise
+        except genai_errors.ClientError as e:
+            if e.code not in _RETRYABLE_CLIENT_CODES:
+                raise _fatal_from_client_error(e) from e
+            last_exc = e
+            log.warning("Gemini call failed (attempt %d/%d): %s", attempt, LLM_MAX_ATTEMPTS, e)
+            time.sleep(min(2 ** attempt, 5))
         except Exception as e:  # noqa: BLE001 - Gemini SDK can raise many types
             last_exc = e
             log.warning("Gemini call failed (attempt %d/%d): %s", attempt, LLM_MAX_ATTEMPTS, e)
@@ -173,6 +205,8 @@ def complete_json(
             cleaned = _strip_code_fences(raw)
             data: Any = json.loads(cleaned)
             return schema.model_validate(data)
+        except LLMFatalError:
+            raise
         except Exception as e:  # noqa: BLE001
             last_exc = e
             log.warning("complete_json failed (attempt %d/%d): %s",

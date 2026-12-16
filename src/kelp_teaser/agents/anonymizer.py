@@ -73,6 +73,8 @@ def _scrub_text(text: str, real_name: str, codename: str,
     try:
         out = llm.complete_json(MODEL_FAST, prompt, _Replacement)
         return out.replacement or text
+    except llm.LLMFatalError:
+        raise  # bad key / budget: stop the run, don't fall back
     except Exception as e:  # noqa: BLE001
         log.error("Anonymizer call failed: %s", e)
         # Fallback: case-insensitive literal swap of the company name.

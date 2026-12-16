@@ -25,6 +25,8 @@ def run(state: GraphState, *, trace_writer: TraceWriter | None = None) -> dict:
     prompt = load_prompt("sector_classifier").render(brief=state.planner_brief)
     try:
         result = llm.complete_json(MODEL_FAST, prompt, SectorClassification)
+    except llm.LLMFatalError:
+        raise  # bad key / budget: stop the run, don't fall back
     except Exception as e:  # noqa: BLE001
         log.error("SectorClassifier failed, defaulting to Other: %s", e)
         result = SectorClassification(sector=Sector.Other, confidence=0.0)

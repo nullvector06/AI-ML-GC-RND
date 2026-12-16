@@ -97,6 +97,8 @@ def run(state: GraphState, *, trace_writer: TraceWriter | None = None) -> dict:
     )
     try:
         judgmental = llm.complete_json(MODEL_FAST, prompt, CriticReport).issues
+    except llm.LLMFatalError:
+        raise  # bad key / budget: stop the run, don't fall back
     except Exception as e:  # noqa: BLE001
         log.error("Critic LLM judgment failed: %s", e)
         judgmental = [
